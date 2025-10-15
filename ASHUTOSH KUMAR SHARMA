@@ -1,0 +1,215 @@
+# Creating an open-source website project folder, files, and a ZIP for the user.
+import os, zipfile, json, textwrap
+
+project_name = "pintu-wood-craft"
+root = f"/mnt/data/{project_name}"
+os.makedirs(root, exist_ok=True)
+
+# Files content
+index_html = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pintu Wood Craft</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Pintu Wood Craft</h1>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#order">Order</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>Elegant Furniture & Timeless Wood Art</h2>
+    <p>Handcrafted with passion. Built to last.</p>
+  </section>
+
+  <section id="services" class="services">
+    <h2 class="section-title">Our Services</h2>
+    <div class="services-grid">
+      <div class="item">
+        <h3>Custom Furniture</h3>
+        <p>We design and build bespoke furniture pieces that fit your space and style perfectly.</p>
+      </div>
+      <div class="item">
+        <h3>Wood Carvings</h3>
+        <p>Unique handcrafted wooden art pieces that bring elegance to any interior.</p>
+      </div>
+      <div class="item">
+        <h3>Restoration Work</h3>
+        <p>We restore vintage and damaged furniture to their original charm and durability.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <h2 class="section-title">About Us</h2>
+    <p>
+      Pintu Wood Craft is a family-owned business with over 20 years of experience in the art of wood crafting and fine furniture making. 
+      We combine traditional craftsmanship with modern design to create stunning, functional pieces that last for generations.
+    </p>
+  </section>
+
+  <!-- Order Section -->
+  <section id="order">
+    <h2 class="section-title">Place Your Order</h2>
+    <!-- Replace YOUR_FORMSPREE_ID with your Formspree form ID (f/xxxxxx) -->
+    <form class="order-form" id="orderForm" action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST" netlify>
+      <input type="text" name="name" placeholder="Your Name" required>
+      <input type="email" name="_replyto" placeholder="Your Email" required>
+      <input type="text" name="product" placeholder="Product Name" required>
+      <input type="number" name="quantity" placeholder="Quantity" required>
+      <textarea name="message" rows="4" placeholder="Additional Details (Optional)"></textarea>
+      <button type="submit">Submit Order</button>
+    </form>
+
+    <div style="text-align:center; margin-top: 1rem;">
+      <p>Or Order directly on WhatsApp 👇</p>
+      <a id="waBtn" href="#" 
+         style="display:inline-block;margin-top:10px;background:#25D366;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;">
+        💬 Chat on WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <p>Email: <strong>pintusharma00798@gmail.com</strong></p>
+    <p>Phone: <strong>+91-9546280403, 9523501060</strong></p>
+    <p>Location: <strong>New Cable Town, Golmuri, Jamshedpur, Jharkhand - 831003</strong></p>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Pintu Wood Craft | Designed by Ashutosh Sharma</p>
+    <p>Open source: <a href="https://github.com/ashutosh-sharma/pintu-wood-craft" target="_blank" rel="noopener">View on GitHub</a></p>
+  </footer>
+
+  <script src="assets/main.js"></script>
+</body>
+</html>
+"""
+
+style_css = r"""/* assets/style.css */
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+body { background-color:#fdfaf6; color:#333; line-height:1.6; }
+header { background-color:#4B2E19; color:#fff; padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+header h1 { font-size:1.8rem; }
+nav a { color:#fff; margin-left:20px; text-decoration:none; font-weight:500; }
+nav a:hover { text-decoration:underline; }
+.hero { background-image:url('assets/hero.jpg'); background-size:cover; background-position:center; color:#fff; text-align:center; padding:80px 20px; }
+.hero h2 { font-size:2.2rem; text-shadow:2px 2px 6px #000; margin-bottom:8px; }
+.hero p { font-size:1.1rem; text-shadow:1px 1px 3px #000; }
+section { padding:40px 20px; max-width:1100px; margin:auto; }
+.section-title { text-align:center; margin-bottom:20px; font-size:1.6rem; color:#4B2E19; }
+.services-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:20px; }
+.item { background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); text-align:center; }
+.order-form { background:#fff; padding:20px; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.15); max-width:600px; margin:0 auto; }
+.order-form input, .order-form textarea, .order-form button { width:100%; padding:10px; margin-bottom:12px; border:1px solid #ccc; border-radius:6px; font-size:1rem; }
+.order-form button { background:#4B2E19; color:#fff; border:none; cursor:pointer; transition:0.3s; }
+.order-form button:hover { background:#603d22; }
+footer { background:#4B2E19; color:#fff; text-align:center; padding:20px; margin-top:20px; }
+@media (max-width:768px) { header { flex-direction:column; text-align:center; } nav a { display:inline-block; margin:10px; } .hero { padding:60px 20px; } }
+"""
+
+main_js = r"""// assets/main.js
+// WhatsApp integration on form submit + basic validation
+(function(){
+  const form = document.getElementById('orderForm');
+  const waBtn = document.getElementById('waBtn');
+  const phone = '919546280403'; // WhatsApp number (international format without +)
+  waBtn.href = `https://wa.me/${phone}?text=Hi%20Pintu%20Wood%20Craft!`;
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = encodeURIComponent(this.name.value);
+    const product = encodeURIComponent(this.product.value);
+    const quantity = encodeURIComponent(this.quantity.value);
+    const message = encodeURIComponent(this.message.value || '');
+    const text = `Hello%20Pintu%20Wood%20Craft,%0A%0AI%20want%20to%20order:%0AProduct:%20${product}%0AQuantity:%20${quantity}%0AName:%20${name}%0AMessage:%20${message}`;
+    // open WhatsApp in new tab
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    // continue to submit the form to Formspree (the action attribute)
+    setTimeout(()=> form.submit(), 500);
+  });
+})();
+"""
+
+readme_md = f"""# Pintu Wood Craft - Website
+
+This repository contains a simple, open-source static website for **Pintu Wood Craft** ready to be deployed on GitHub Pages or Netlify.
+
+## What is included
+- `index.html` - Main site
+- `assets/style.css` - Styles
+- `assets/main.js` - JavaScript (WhatsApp + form)
+- `assets/hero.jpg` - Placeholder hero image
+- `README.md`, `LICENSE`
+
+## Setup & deploy (GitHub Pages)
+1. Replace `YOUR_FORMSPREE_ID` in `index.html` with your Formspree form ID (create free account at https://formspree.io/).
+2. (Optional) Replace `assets/hero.jpg` with your own image (same filename or update the path in CSS).
+3. Create a GitHub repository and push these files.
+4. In your repo settings > Pages, set branch `main` and folder `/ (root)`.
+5. Your site will be available at: `https://<your-github-username>.github.io/{project_name}/`
+
+## Notes
+- WhatsApp orders open the user's WhatsApp with a prefilled message to `+91 9546280403`.
+- Email notifications: Form submissions go to Formspree email (set up on Formspree dashboard).
+- This is a **static** site (no server). For advanced features (DB, admin panel), consider a small backend (Node/Express, Firebase, etc.).
+
+## License
+This project is licensed under the MIT License - see the LICENSE file for details.
+"""
+
+license_text = """MIT License
+
+Copyright (c) 2025 Pintu Wood Craft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+... (standard MIT license text) ...
+"""
+
+# create assets folder
+assets_dir = os.path.join(root, 'assets')
+os.makedirs(assets_dir, exist_ok=True)
+
+# Write files
+files = {
+    'index.html': index_html,
+    'assets/style.css': style_css,
+    'assets/main.js': main_js,
+    'README.md': readme_md,
+    'LICENSE': license_text,
+}
+
+for path, content in files.items():
+    full = os.path.join(root, path)
+    with open(full, 'w', encoding='utf-8') as f:
+        f.write(content)
+
+# add a placeholder hero image (small generated blank image)
+from PIL import Image, ImageDraw, ImageFont
+img_path = os.path.join(assets_dir, 'hero.jpg')
+img = Image.new('RGB', (1200, 600), color=(75,46,25))
+d = ImageDraw.Draw(img)
+d.text((30,250), "Pintu Wood Craft - Hero Image", fill=(255,255,255))
+img.save(img_path, "JPEG")
+
+# create ZIP
+zip_path = f"/mnt/data/{project_name}.zip"
+with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
+    for folder, subfolders, filenames in os.walk(root):
+        for filename in filenames:
+            filepath = os.path.join(folder, filename)
+            arcname = os.path.relpath(filepath, start=root)
+            z.write(filepath, arcname=os.path.join(project_name, arcname))
+
+zip_path
+
